@@ -6,7 +6,7 @@ const path = require('path');
 const SLG = require('./sim.js');
 
 const T = 720;                 // menit per run (12 jam)
-const SEEDS = [1, 2, 3, 4, 5]; // seed uji, sama untuk semua konfigurasi
+const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1); // 30 seed uji, sama untuk semua konfigurasi
 const BASE = { nResp: 4, rate: 8, thr: 0.35, mode: 'cnp', auction: 'vickrey' };
 const OUT = path.join(__dirname, 'hasil');
 fs.mkdirSync(OUT, { recursive: true });
