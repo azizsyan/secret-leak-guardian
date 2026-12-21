@@ -1,0 +1,320 @@
+AI AGENT DESIGN.txt
+
+Group Activity Worksheet
+
+Group: [nama kelompok]
+
+Members:
+
+1. Titus Tunjung Aji – 103012300080
+2. Bramantya Yoga Hendrawan – 103012300257
+3. Petra Ezer Sartijem – 103012300371
+4. Aziz Syanjaya – 103012300300
+5. Brian Julio Arsibald – 103012300388
+
+---
+
+CHALLENGE
+
+Your group will design an AI Agent that can solve a real-world problem.
+
+Your agent should do more than simply answer questions. Think about how it can:
+
+> Perceive → Plan → Use Tools → Act → Evaluate → Repeat
+
+Sistem kami: SECRET & CLOUD COST LEAK GUARDIAN
+Sistem multi agen yang mendeteksi API key bocor di Git dan lonjakan biaya cloud,
+lalu membagi penanganannya ke responder lewat lelang Contract Net (Vickrey).
+
+---
+
+PART 1 — UNDERSTAND THE PROBLEM
+
+1. Choose your problem
+
+☐ Student Study Assistant
+☐ University Event Organizer
+☐ Travel Planner
+☐ Research Assistant
+☐ Campus Helpdesk
+☑ Other: Secret & Cloud Cost Leak Guardian (penjaga kebocoran API key dan biaya cloud)
+
+2. What problem should your agent solve?
+
+Describe the problem in 1–2 sentences.
+
+API key dan kredensial sering tidak sengaja ter-push ke repositori Git publik lalu
+dipakai bot penyerang dalam hitungan menit, dan instance VM/GPU sering lupa dimatikan
+sehingga tagihan cloud terus membengkak. Insiden bisa datang bersamaan dari banyak
+proyek, sedangkan tenaga penanganannya terbatas, jadi perlu deteksi cepat dan
+pembagian tugas yang efisien.
+
+---
+
+3. What is the agent's goal?
+
+Complete the sentence:
+
+> Our agent's goal is to...
+
+mendeteksi secret yang bocor dan lonjakan biaya cloud secepat mungkin, lalu membagi
+penanganannya ke responder yang paling cepat melalui lelang Contract Net, sehingga
+kerugian biaya dan waktu penanganan sekecil mungkin, tanpa mengambil tindakan berisiko
+tanpa izin manusia.
+
+---
+
+PART 2 — DESIGN YOUR AI AGENT
+
+4. What information does the agent need?
+
+What does the agent perceive/receive from the user or environment?
+
+- Commit Git baru di semua proyek (file, penulis, isi) untuk dicocokkan dengan pola
+  secret (AKIA…, sk-proj-…, postgres://, "private_key").
+- Biaya cloud per menit tiap proyek beserta baseline-nya, untuk mendeteksi lonjakan
+  di atas ambang.
+- Profil proyek: production atau dev, dan apakah memakai kredensial bersama
+  (menentukan perlu izin manusia atau tidak).
+- Status tiap responder: isi antrean dan tingkat keahlian untuk tugas secret dan cloud.
+- Riwayat insiden dan Q-table responder: insiden yang sudah ditangani, alarm palsu,
+  hasil verifikasi, dan pengalaman lelang sebelumnya.
+
+---
+
+5. What should the agent do?
+
+List 3–6 major steps the agent should perform.
+
+Step 1: PERCEIVE. Scanner Agent memindai setiap commit baru dan Billing Monitor
+        memantau biaya per menit. Jika ada pola secret, atau biaya > baseline × (1 + ambang)
+        dua menit berturut-turut, kirim ALERT ke Coordinator.
+
+Step 2: PLAN. Coordinator membuat insiden dan menentukan prioritas:
+        token terkait (4) > key yang sudah dieksploitasi (3) > key bocor (2) > instance idle (1).
+        Jika insiden menyentuh production atau kredensial bersama, kirim REQUEST izin ke manusia.
+
+Step 3: NEGOTIATE. Coordinator melelang tugas lewat Contract Net: CFP ke semua responder;
+        responder menawar estimasi waktu selesai (PROPOSE) atau menolak jika antrean penuh
+        (REFUSE). Tawaran terendah menang dan membayar harga tawaran kedua (Vickrey).
+
+Step 4: ACT. Responder pemenang mengeksekusi: menonaktifkan key + membuat PR rotasi,
+        atau menghentikan instance + snapshot, lalu mengirim INFORM selesai.
+
+Step 5: EVALUATE. Billing Monitor mengecek ulang dua menit kemudian. Jika akses tidak sah
+        masih muncul dari token lain, buat insiden baru prioritas 4 dan lelang ulang (re-plan).
+
+Step 6: LEARN. Setiap responder memperbarui Q-table-nya (Q-Learning atau SARSA) dari hasil
+        lelang: state = beban antrean × kecocokan keahlian, aksi = markup tawaran,
+        imbalan = bayaran − biaya sebenarnya.
+
+---
+
+6. What tools can the agent use?
+
+☐ Web Search
+☑ Database (riwayat insiden, profil proyek, baseline biaya, Q-table)
+☑ Calculator (hitung lonjakan biaya, estimasi waktu selesai, dan tawaran lelang)
+☑ File/Documents (isi commit dan file di repositori Git)
+☑ Email (notifikasi ke pemilik proyek dan permintaan izin)
+☐ Calendar
+☐ Maps
+☑ Other: Git scanner, API billing cloud, API IAM untuk mencabut/merotasi key,
+         API compute untuk mematikan instance
+
+Why does your agent need these tools?
+
+Agen tidak bisa mendeteksi kebocoran hanya dari percakapan: ia harus membaca commit dan
+data tagihan secara langsung. Untuk benar-benar menghentikan kerugian, agen harus bisa
+memanggil API cloud (mencabut key, mematikan instance). Kalkulator dipakai untuk
+menghitung lonjakan dan tawaran lelang, sedangkan database menyimpan baseline, riwayat,
+dan Q-table agar keputusan berikutnya lebih tepat.
+(Di prototipe, semua tools ini disimulasikan dengan data sintetis.)
+
+---
+
+7. What actions can the agent take?
+
+What can the agent actually do, rather than simply generate text?
+
+- Menonaktifkan API key yang bocor dan membuat pull request rotasi kredensial.
+- Menghentikan instance VM/GPU yang idle, setelah mengambil snapshot agar data tidak hilang.
+- Melacak service lain yang memakai token terkait dan mencabut token kedua.
+- Membuka lelang (CFP), menawar, memilih pemenang, dan memberikan tugas ke responder.
+- Mengirim permintaan izin dan notifikasi ke pemilik proyek.
+- Menyesuaikan strategi tawaran sendiri dari pengalaman (Q-Learning / SARSA).
+
+---
+
+8. What should the agent remember?
+
+What information should be retained between interactions?
+
+- Baseline biaya tiap proyek dan lonjakan sah yang sudah diketahui (agar tidak terus
+  memicu alarm palsu).
+- Daftar insiden yang sedang terbuka, agar proyek yang sama tidak dibuatkan insiden ganda.
+- Antrean dan keahlian tiap responder, untuk menghitung tawaran.
+- Keputusan manusia sebelumnya (disetujui atau ditolak) dan hasil verifikasi.
+- Q-table tiap responder: nilai setiap markup tawaran pada setiap kondisi beban.
+
+---
+
+9. How does the agent know it succeeded?
+
+Define 1–3 criteria for success.
+
+1. Setelah tindakan, biaya proyek kembali ke sekitar baseline dan tidak ada lagi akses
+   tidak sah (terverifikasi oleh Billing Monitor).
+
+2. Waktu dari kebocoran sampai tertangani (MTTR) singkat dan kerugian biaya kecil.
+   Di simulasi konfigurasi dasar: MTTR 15,4 menit, kerugian $2.001 per 12 jam.
+
+3. Tugas diberikan ke responder yang benar-benar tercepat (alokasi optimal) dengan
+   jumlah pesan sesedikit mungkin. Di simulasi: CNP Vickrey 100% optimal dengan
+   44% pesan lebih sedikit dari mode terpusat.
+
+10. When should a human take over?
+
+Identify situations where the agent should ask a human before acting.
+
+- Tindakan yang menyentuh proyek production, misalnya mematikan instance yang melayani
+  pengguna.
+- Pencabutan kredensial bersama yang dipakai banyak service atau banyak anggota tim.
+- Jika manusia menolak tindakan otomatis, pemilik proyek menangani manual.
+- Jika semua responder penuh berulang kali, atau verifikasi terus gagal setelah re-plan.
+
+---
+
+PART 3 — DRAW YOUR AI AGENT WORKFLOW
+
+Workflow di bawah memuat dua umpan balik: re-plan ketika verifikasi masih menemukan
+akses tidak sah, dan permintaan izin ke manusia sebelum tindakan berisiko. Jika
+verifikasi menunjukkan bukan kebocoran nyata, insiden ditutup sebagai alarm palsu dan
+lonjakan sah itu diingat. Setelah setiap lelang, responder memperbarui Q-table-nya.
+
+                    AGENT GOAL
+   "Hentikan kebocoran secret & biaya cloud secepatnya"
+                        ↓
+          ┌───────────────────────────────┐
+          │           PERCEIVE            │
+          │ Scanner: pola secret di commit│
+          │ Billing: biaya > baseline+35% │
+          └───────────────┬───────────────┘
+                          ↓  ALERT
+          ┌───────────────────────────────┐
+          │             PLAN              │
+          │ Coordinator: buat insiden,    │
+          │ tentukan prioritas (1–4)      │
+          └───────────────┬───────────────┘
+                          ↓
+                 Production / kredensial
+                     bersama?
+                   /          \
+                 YA            TIDAK
+                  ↓              │
+       ┌───────────────────┐     │
+       │  ASK HUMAN        │     │
+       │  REQUEST izin     │     │
+       └───┬───────────┬───┘     │
+       Setuju      Tolak → pemilik tangani manual
+           ↓                     ↓
+          ┌───────────────────────────────┐
+          │      USE TOOLS / NEGOTIATE    │
+          │ Lelang CNP: CFP → PROPOSE /   │
+          │ REFUSE → ACCEPT tawaran       │
+          │ terendah (Vickrey)            │
+          └───────────────┬───────────────┘
+                          ↓
+          ┌───────────────────────────────┐
+          │              ACT              │
+          │ Responder: cabut & rotasi key │
+          │ / matikan instance + snapshot │
+          └───────────────┬───────────────┘
+                          ↓  INFORM selesai
+          ┌───────────────────────────────┐
+          │           EVALUATE            │
+          │ Billing cek ulang 2 menit:    │
+          │ biaya normal? akses berhenti? │
+          └───────────────┬───────────────┘
+                          ↓
+                    Goal achieved?
+                   /            \
+                 NO              YES
+                  ↓               ↓
+     ┌─────────────────────┐   FINISH
+     │ RE-PLAN             │  (insiden selesai, catat MTTR;
+     │ insiden token lain  │   responder update Q-table)
+     │ prioritas 4         │
+     └──────────┬──────────┘
+                └──────────→ kembali ke USE TOOLS (lelang ulang)
+
+---
+
+PART 4 — THINK LIKE AN AI ENGINEER
+
+Consider this interaction:
+
+> User: “I want to visit Bandung for 3 days. Plan my trip.”
+
+A chatbot might simply generate an itinerary.
+
+Question
+
+What makes your system an AI Agent rather than simply a chatbot?
+
+Chatbot hanya menjawab ketika ditanya, misalnya "bagaimana cara merotasi AWS key".
+Sistem kami bekerja sendiri tanpa menunggu pertanyaan: ia terus mengamati commit dan
+tagihan, merencanakan prioritas dan siapa yang menangani, memakai tools (pemindai Git,
+API billing, API IAM dan compute), bertindak mencabut key atau mematikan instance, lalu
+mengevaluasi apakah biaya sudah normal dan merencanakan ulang jika masih ada token lain
+yang bocor. Sistem ini juga terdiri dari beberapa agen yang bernegosiasi lewat lelang
+Contract Net, belajar menawar dari pengalaman (Q-Learning/SARSA), dan tahu kapan harus
+berhenti dan meminta izin manusia.
+
+---
+
+2-MINUTE GROUP PRESENTATION
+
+Be ready to explain:
+
+1. Our problem:
+   API key bocor di Git dan instance cloud yang lupa dimatikan menimbulkan kerugian yang
+   naik setiap menit, sementara tenaga penanganan terbatas.
+
+2. Our agent's goal:
+   Mendeteksi kebocoran secepatnya dan membagi penanganannya ke responder tercepat agar
+   kerugian dan waktu penanganan minimum.
+
+3. Our tools:
+   Pemindai pola secret di Git, API billing cloud, API IAM (cabut/rotasi key),
+   API compute (matikan instance), database riwayat dan Q-table, notifikasi email.
+
+4. Our agent's actions:
+   Membuat insiden dan prioritas, melelang tugas (CFP/PROPOSE/ACCEPT), mencabut dan
+   merotasi key, mematikan instance, melacak token terkait, belajar strategi tawaran.
+
+5. Our evaluation/feedback:
+   Billing memverifikasi 2 menit setelah tindakan; jika akses tidak sah masih ada,
+   re-plan dengan prioritas 4. Di simulasi: MTTR 15,4 menit, alokasi optimal 100%
+   (Vickrey) dengan 44% pesan lebih sedikit dari mode terpusat.
+
+6. One situation where human intervention is needed:
+   Mematikan instance di production atau mencabut kredensial bersama harus disetujui
+   manusia; jika ditolak, pemilik proyek menangani manual.
+
+---
+
+FINAL QUESTION
+
+> If we remove the agent's ability to use tools, take actions, and evaluate the results, what is left?
+
+Yang tersisa hanyalah chatbot atau sistem notifikasi pasif: ia mungkin bisa menjelaskan
+bahwa sebuah key bocor atau menyarankan cara merotasinya, tetapi tidak bisa membaca
+commit dan tagihan sendiri, tidak bisa mencabut key atau mematikan instance, dan tidak
+tahu apakah kebocorannya benar-benar berhenti. Selama menunggu manusia membaca dan
+bertindak, bot penyerang tetap memakai key tersebut dan tagihan terus berjalan. Justru
+kemampuan memakai tools, bertindak, dan mengevaluasi itulah yang membuat kerugian bisa
+dihentikan dalam hitungan menit.
+
+Catatan: semua angka kinerja berasal dari simulasi prototipe dengan data sintetis
+(5 seed × 720 menit), bukan dari layanan cloud nyata.

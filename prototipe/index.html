@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Leak Guardian</title>
+<meta name="claude:search" content="Simulasi sistem multi-agen di browser untuk menangani API key yang bocor dan lonjakan biaya cloud. Agen Scanner, Billing Monitor, Coordinator, Responder dan Human Approval bertukar pesan Contract Net (CFP, propose, accept) yang terlihat bergerak di diagram. Pengguna mengatur jumlah responder, laju insiden, jenis lelang first-price atau Vickrey, mode terpusat atau CNP, dan ambang lonjakan, lalu membandingkan hasil eksperimen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mut:light-dark(#566079,#9aa3bd);--pale:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf2,#26304d);--co:#1240e0;--co2:light-dark(#1240e0,#5b7cff);--acc:#e8590c;--red:light-dark(#c92a2a,#ff6b6b);--ok:light-dark(#2b8a3e,#51cf66);--teal:light-dark(#0b7d72,#38d9a9);--card:light-dark(#ffffff,#0f1424)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--co);color:#fff;padding:22px 0 18px}
+header h1{font-size:clamp(28px,4.2vw,44px)}
+header p{margin:6px 0 0;max-width:780px;color:#dfe6ff}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:#3a63f0;margin-top:16px;border:1px solid #3a63f0}
+.kpi div{background:var(--co);padding:8px 12px}
+.kpi b{display:block;font:600 26px/1.15 "Space Grotesk",sans-serif}
+.kpi span{font-size:13px;color:#c9d4ff}
+.bar{background:var(--pale);border-bottom:1px solid var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;padding:10px 0}
+.ctl label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+.ctl label b{color:var(--ink);font-weight:600}
+select,input,button{font:inherit;font-size:16px;color:var(--ink)}
+select,input[type=number]{height:40px;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:0 8px}
+input[type=number]{width:80px}
+input[type=range]{width:120px;accent-color:var(--co2)}
+button{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--co2);background:var(--card);color:var(--co2);font-weight:600;cursor:pointer}
+button.pri{background:var(--co);color:#fff;border-color:var(--co)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btns{display:flex;gap:6px;align-items:center}
+.clock{font:600 15px "Space Grotesk",sans-serif;padding:0 6px;white-space:nowrap}
+main{padding:18px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);background:var(--card);border-radius:8px}
+.panel>h2{font-size:18px;padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.panel>h2 small{font:400 13px Inter,sans-serif;color:var(--mut)}
+#stage{position:relative;height:560px;background:var(--pale);border-radius:0 0 8px 8px;overflow:hidden}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.node{position:absolute;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;line-height:1.35;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.node h3{font-size:14px;margin-bottom:3px;display:flex;justify-content:space-between;gap:6px}
+.node h3 em{font:400 12px Inter;color:var(--mut);font-style:normal}
+.node.flash{border-color:var(--acc)}
+#n-scan{left:2%;top:3%;width:31%}
+#n-bill{left:2%;top:47%;width:31%}
+#n-coord{left:36%;top:22%;width:28%;border-color:var(--co2);border-width:2px}
+#n-human{left:36%;top:68%;width:28%;border-color:var(--teal)}
+.resp{left:68%;width:30%}
+.cm{font:12px/1.4 ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.cm.leak{color:var(--red);font-weight:600}.cm.fake{color:var(--acc)}
+.pb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;align-items:end;height:54px;position:relative;margin-top:4px}
+.pb i{display:block;background:var(--co2);border-radius:2px 2px 0 0;min-height:2px}
+.pb i.hot{background:var(--red)}
+.pb .thr{position:absolute;left:0;right:0;border-top:1.5px dashed var(--acc)}
+.pl{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:10px;color:var(--mut);text-align:center;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.chip{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--pale);border:1px solid var(--line);white-space:nowrap}
+.chip.cur{background:var(--co);color:#fff;border-color:var(--co)}
+.prog{height:4px;background:var(--line);border-radius:2px;margin-top:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+.sk{color:var(--mut);font-size:12px}
+.bids{font:12px/1.45 ui-monospace,Menlo,monospace}
+.bids .w{color:var(--acc);font-weight:700}
+.legend{position:absolute;left:2%;bottom:6px;right:34%;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:-1px}
+#incs{max-height:560px;overflow:auto}
+.inc{padding:8px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.inc .top{display:flex;justify-content:space-between;gap:8px}
+.inc .meta{color:var(--mut);font-size:13px}
+.st{font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap;background:var(--pale)}
+.st.izin{background:var(--teal);color:#fff}.st.proses{background:var(--co);color:#fff}.st.antre{background:var(--co2);color:#fff}
+.st.selesai{background:var(--ok);color:#fff}.st.palsu{background:var(--line);color:var(--mut)}.st.replan,.st.ditolak{background:var(--acc);color:#fff}.st.verif{background:#7a8bb8;color:#fff}
+.inc .act{display:flex;gap:6px;margin-top:6px}.inc .act button{min-height:44px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:900px){.row2{grid-template-columns:minmax(0,1fr)}}
+#chart{width:100%;height:220px;display:block}
+#log{height:260px;overflow:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace;padding:8px 14px}
+#log div{border-bottom:1px dotted var(--line);padding:2px 0}
+#log .alert{color:var(--red)}#log .award{color:var(--co2)}#log .human{color:var(--teal)}#log .ok{color:var(--ok)}#log .miss{color:var(--acc)}#log .world{color:var(--mut)}
+#log b{font-weight:600}
+section.exp{margin-top:26px}
+section h2.big{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.lead{color:var(--mut);max-width:760px;margin:0 0 12px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cmp .panel{padding:12px 14px}
+.cmp h3{font-size:15px;margin-bottom:8px}
+.hb{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.8em;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.hb .t{height:14px;background:var(--pale);border-radius:3px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--co2)}
+.hb .t i.a{background:var(--acc)}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mut)}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.map div{border-top:4px solid var(--co);background:var(--pale);padding:12px 14px;border-radius:0 0 8px 8px}
+.map h3{font-size:17px;margin-bottom:6px}.map ul{margin:0;padding-left:18px}.map li{margin:3px 0}
+footer{padding:18px 0 30px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:600px){#stage{height:720px}#n-scan,#n-bill{width:46%}#n-coord,#n-human{left:50%;width:48%}#n-coord{top:3%}#n-human{top:24%}#n-bill{top:24%}.resp{left:2%;width:47%}.legend{right:2%}}
+@media(min-width:900px){.bar{position:sticky;top:0;z-index:5}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Secret &amp; Cloud Cost Leak Guardian</h1>
+  <p>Tim agen yang mendeteksi API key bocor dan biaya cloud yang melonjak, lalu membagi penanganannya lewat lelang Contract Net. Semua commit, key, dan tagihan di sini simulasi; 1 tick = 1 menit.</p>
+  <div class="kpi" id="kpi"></div>
+</div></header>
+
+<div class="bar"><div class="wrap ctl">
+  <div class="btns">
+    <button class="pri" id="play">Jalankan</button>
+    <button id="stepb">Langkah</button>
+    <button id="reset">Ulang</button>
+    <span class="clock" id="clock">Menit 0</span>
+  </div>
+  <label>Kecepatan<select id="speed"><option value="700">Lambat</option><option value="300" selected>Normal</option><option value="100">Cepat</option><option value="30">Sangat cepat</option></select></label>
+  <label>Mode alokasi<select id="mode"><option value="cnp" selected>CNP (lelang)</option><option value="central">Terpusat</option></select></label>
+  <label>Jenis lelang<select id="auction"><option value="vickrey" selected>Vickrey (second-price)</option><option value="first">First-price</option></select></label>
+  <label>Responder belajar<select id="learn"><option value="none" selected>Tidak (markup tetap)</option><option value="ql">Q-Learning</option><option value="sarsa">SARSA</option></select></label>
+  <label>Responder <b id="nRespV">4</b><input type="range" id="nResp" min="1" max="8" value="4"></label>
+  <label>Insiden/jam <b id="rateV">8</b><input type="range" id="rate" min="1" max="30" value="8"></label>
+  <label>Ambang lonjakan <b id="thrV">35%</b><input type="range" id="thr" min="5" max="150" step="5" value="35"></label>
+  <label>Izin manusia<select id="approval"><option value="auto" selected>Otomatis (jeda 3–12 mnt)</option><option value="manual">Manual (klik sendiri)</option></select></label>
+  <label>Seed<input type="number" id="seed" value="7" min="1"></label>
+</div></div>
+
+<main class="wrap">
+  <div class="grid">
+    <div class="panel">
+      <h2>Agen dan pesan yang lewat <small>titik bergerak = pesan FIPA-ACL</small></h2>
+      <div id="stage">
+        <svg id="wires"></svg>
+        <div class="node" id="n-scan"><h3>Scanner Agent <em>commit Git</em></h3><div id="commits"></div></div>
+        <div class="node" id="n-bill"><h3>Billing Monitor <em>biaya/menit vs baseline</em></h3><div class="pb" id="pbars"></div><div class="pl" id="plabels"></div></div>
+        <div class="node" id="n-coord"><h3>Coordinator <em id="cmode">CNP</em></h3><div id="cnow" class="bids">Menunggu insiden…</div></div>
+        <div class="node" id="n-human"><h3>Human Approval <em>prod / kredensial bersama</em></h3><div id="hnow" class="sk">Tidak ada permintaan.</div></div>
+        <div id="resps"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Insiden <small id="incCount"></small></h2>
+      <div id="incs"></div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="panel"><h2>Kerugian biaya kumulatif <small id="lossNow"></small></h2><svg id="chart"></svg></div>
+    <div class="panel"><h2>Jejak pesan dan keputusan <small>terbaru di atas</small></h2><div id="log"></div></div>
+  </div>
+
+  <section class="exp">
+    <h2 class="big">Eksperimen: bandingkan konfigurasi</h2>
+    <p class="lead">Menjalankan 12 jam simulasi (720 menit) × 5 seed untuk tiap konfigurasi, memakai jumlah responder, laju insiden, dan ambang yang sedang dipilih di atas. Persetujuan manusia dibuat otomatis. Bagian E melatih responder dengan Q-Learning dan SARSA selama 300 episode lebih dulu, jadi butuh beberapa detik.</p>
+    <button class="pri" id="runExp">Jalankan eksperimen</button> <span class="note" id="expNote"></span>
+    <div id="exp"></div>
+  </section>
+
+  <section class="exp">
+    <h2 class="big">Pemetaan ke ketentuan tugas</h2>
+    <div class="map">
+      <div><h3>1. Definisi masalah</h3><ul>
+        <li>API key (AWS, OpenAI, GCP, DB) ter-push ke repo publik dan dieksploitasi bot dalam hitungan menit.</li>
+        <li>Instance GPU/VM lupa dimatikan sehingga tagihan terus berjalan.</li>
+        <li>Insiden datang bersamaan, sedangkan tenaga penanganan terbatas: perlu alokasi tugas.</li></ul></div>
+      <div><h3>2. Agen dan interaksi</h3><ul>
+        <li><b>Scanner</b> mencocokkan pola secret di commit; <b>Billing Monitor</b> mendeteksi biaya &gt; baseline × (1 + ambang) dua menit berturut-turut.</li>
+        <li><b>Coordinator</b> mengirim CFP; <b>Responder</b> menawar estimasi waktu selesai (antrean + kerja ÷ keahlian). Responder yang antreannya penuh mengirim REFUSE, jadi bug "agen sibuk menang lalu tugas lama hilang" dari repo Auction tidak terjadi.</li>
+        <li><b>Human Approval</b> wajib untuk production dan kredensial bersama.</li>
+        <li><b>Re-plan</b>: setelah key dicabut, Billing mengecek ulang; jika akses tidak sah masih ada dari token lain, insiden prioritas 4 dilelang ulang.</li></ul></div>
+      <div><h3>3. Eksperimen dan parameter</h3><ul>
+        <li>Terpusat vs CNP: alokasi sama baiknya, tetapi terpusat butuh laporan status tiap menit sehingga pesannya jauh lebih banyak.</li>
+        <li>First-price vs Vickrey: di first-price responder menaikkan tawaran (markup), sehingga kadang yang menang bukan yang tercepat; Vickrey membuat jujur menjadi strategi terbaik.</li>
+        <li>Ambang lonjakan: terlalu rendah memicu banyak alarm palsu, terlalu tinggi membuat instance idle lolos sampai audit harian.</li>
+        <li>Pembelajaran: responder memakai Q-Learning atau SARSA untuk memilih markup tawaran (state = beban antrean × kecocokan keahlian, imbalan = bayaran − biaya sebenarnya). Diuji apakah agen yang belajar menawar jujur di Vickrey dan seberapa jauh menaikkan harga di first-price.</li>
+        <li>Metrik: kerugian $, waktu sampai tertangani, alarm palsu, jumlah pesan, efisiensi alokasi, rata-rata markup.</li></ul></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Prototipe tugas Sistem Multi Agen. Semua angka adalah hasil simulasi dengan data sintetis, bukan pengukuran layanan cloud nyata.</div></footer>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
